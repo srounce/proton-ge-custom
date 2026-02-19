@@ -376,6 +376,9 @@
 #define XR_EXT_ACTIVE_ACTION_SET_PRIORITY_EXTENSION_NAME "XR_EXT_active_action_set_priority"
 #define XR_MNDX_force_feedback_curl_SPEC_VERSION 1
 #define XR_MNDX_FORCE_FEEDBACK_CURL_EXTENSION_NAME "XR_MNDX_force_feedback_curl"
+#define XR_MNDX_xdev_space 1
+#define XR_MNDX_xdev_space_SPEC_VERSION 1
+#define XR_MNDX_XDEV_SPACE_EXTENSION_NAME "XR_MNDX_xdev_space"
 #define XR_BD_controller_interaction_SPEC_VERSION 2
 #define XR_BD_CONTROLLER_INTERACTION_EXTENSION_NAME "XR_BD_controller_interaction"
 #define XR_BD_body_tracking_SPEC_VERSION 1
@@ -675,6 +678,8 @@ XR_DEFINE_HANDLE(XrTrackableTrackerANDROID)
 XR_DEFINE_HANDLE(XrTriangleMeshFB)
 XR_DEFINE_HANDLE(XrVirtualKeyboardMETA)
 XR_DEFINE_HANDLE(XrWorldMeshDetectorML)
+XR_DEFINE_ATOM(XrXDevIdMNDX)
+XR_DEFINE_HANDLE(XrXDevListMNDX)
 
 typedef uint64_t XrAsyncRequestIdFB;
 typedef uint32_t XrBool32;
@@ -3126,6 +3131,11 @@ typedef enum XrStructureType
     XR_TYPE_PERSIST_SPATIAL_ENTITY_COMPLETION_EXT = 1000781001,
     XR_TYPE_SPATIAL_ENTITY_UNPERSIST_INFO_EXT = 1000781002,
     XR_TYPE_UNPERSIST_SPATIAL_ENTITY_COMPLETION_EXT = 1000781003,
+    XR_TYPE_SYSTEM_XDEV_SPACE_PROPERTIES_MNDX = 1000444001,
+    XR_TYPE_CREATE_XDEV_LIST_INFO_MNDX = 1000444002,
+    XR_TYPE_GET_XDEV_INFO_MNDX = 1000444003,
+    XR_TYPE_XDEV_PROPERTIES_MNDX = 1000444004,
+    XR_TYPE_CREATE_XDEV_SPACE_INFO_MNDX = 1000444005,
     XR_TYPE_LOADER_INIT_INFO_PROPERTIES_EXT = 1000838000,
     XR_TYPE_GRAPHICS_BINDING_VULKAN2_KHR = XR_TYPE_GRAPHICS_BINDING_VULKAN_KHR,
     XR_TYPE_SWAPCHAIN_IMAGE_VULKAN2_KHR = XR_TYPE_SWAPCHAIN_IMAGE_VULKAN_KHR,
@@ -7072,6 +7082,44 @@ typedef struct XrPosef
     XrVector3f position;
 } XrPosef;
 
+typedef struct XrSystemXDevSpacePropertiesMNDX
+{
+    XrStructureType type;
+    void *next;
+    XrBool32 supportsXDevSpace;
+} XrSystemXDevSpacePropertiesMNDX;
+
+typedef struct XrCreateXDevListInfoMNDX
+{
+    XrStructureType type;
+    const void *next;
+} XrCreateXDevListInfoMNDX;
+
+typedef struct XrGetXDevInfoMNDX
+{
+    XrStructureType type;
+    const void *next;
+    XrXDevIdMNDX id;
+} XrGetXDevInfoMNDX;
+
+typedef struct XrXDevPropertiesMNDX
+{
+    XrStructureType type;
+    void *next;
+    char name[256];
+    char serial[256];
+    XrBool32 canCreateSpace;
+} XrXDevPropertiesMNDX;
+
+typedef struct XrCreateXDevSpaceInfoMNDX
+{
+    XrStructureType type;
+    const void *next;
+    XrXDevListMNDX xdevList;
+    XrXDevIdMNDX id;
+    XrPosef offset;
+} XrCreateXDevSpaceInfoMNDX;
+
 typedef struct XrRaycastHitResultANDROID
 {
     XrTrackableTypeANDROID type;
@@ -8536,6 +8584,12 @@ typedef XrResult (XRAPI_PTR *PFN_xrCreateVirtualKeyboardSpaceMETA)(XrSession, Xr
 typedef XrResult (XRAPI_PTR *PFN_xrCreateVulkanDeviceKHR)(XrInstance, const XrVulkanDeviceCreateInfoKHR *, VkDevice *, VkResult *);
 typedef XrResult (XRAPI_PTR *PFN_xrCreateVulkanInstanceKHR)(XrInstance, const XrVulkanInstanceCreateInfoKHR *, VkInstance *, VkResult *);
 typedef XrResult (XRAPI_PTR *PFN_xrCreateWorldMeshDetectorML)(XrSession, const XrWorldMeshDetectorCreateInfoML *, XrWorldMeshDetectorML *);
+typedef XrResult (XRAPI_PTR *PFN_xrCreateXDevListMNDX)(XrSession, const XrCreateXDevListInfoMNDX *, XrXDevListMNDX *);
+typedef XrResult (XRAPI_PTR *PFN_xrCreateXDevSpaceMNDX)(XrSession, const XrCreateXDevSpaceInfoMNDX *, XrSpace *);
+typedef XrResult (XRAPI_PTR *PFN_xrDestroyXDevListMNDX)(XrXDevListMNDX);
+typedef XrResult (XRAPI_PTR *PFN_xrEnumerateXDevsMNDX)(XrXDevListMNDX, uint32_t, uint32_t *, XrXDevIdMNDX *);
+typedef XrResult (XRAPI_PTR *PFN_xrGetXDevListGenerationNumberMNDX)(XrXDevListMNDX, uint64_t *);
+typedef XrResult (XRAPI_PTR *PFN_xrGetXDevPropertiesMNDX)(XrXDevListMNDX, const XrGetXDevInfoMNDX *, XrXDevPropertiesMNDX *);
 typedef XrResult (XRAPI_PTR *PFN_xrDeleteSpatialAnchorsAsyncML)(XrSpatialAnchorsStorageML, const XrSpatialAnchorsDeleteInfoML *, XrFutureEXT *);
 typedef XrResult (XRAPI_PTR *PFN_xrDeleteSpatialAnchorsCompleteML)(XrSpatialAnchorsStorageML, XrFutureEXT, XrSpatialAnchorsDeleteCompletionML *);
 typedef XrResult (XRAPI_PTR *PFN_xrDeserializeSceneMSFT)(XrSceneObserverMSFT, const XrSceneDeserializeInfoMSFT *);
@@ -8944,6 +8998,8 @@ XrResult XRAPI_CALL xrCreateVirtualKeyboardSpaceMETA(XrSession session, XrVirtua
 XrResult XRAPI_CALL xrCreateVulkanDeviceKHR(XrInstance instance, const XrVulkanDeviceCreateInfoKHR *createInfo, VkDevice *vulkanDevice, VkResult *vulkanResult);
 XrResult XRAPI_CALL xrCreateVulkanInstanceKHR(XrInstance instance, const XrVulkanInstanceCreateInfoKHR *createInfo, VkInstance *vulkanInstance, VkResult *vulkanResult);
 XrResult XRAPI_CALL xrCreateWorldMeshDetectorML(XrSession session, const XrWorldMeshDetectorCreateInfoML *createInfo, XrWorldMeshDetectorML *detector);
+XrResult XRAPI_CALL xrCreateXDevListMNDX(XrSession session, const XrCreateXDevListInfoMNDX *info, XrXDevListMNDX *xdevList);
+XrResult XRAPI_CALL xrCreateXDevSpaceMNDX(XrSession session, const XrCreateXDevSpaceInfoMNDX *createInfo, XrSpace *space);
 XrResult XRAPI_CALL xrDeleteSpatialAnchorsAsyncML(XrSpatialAnchorsStorageML storage, const XrSpatialAnchorsDeleteInfoML *deleteInfo, XrFutureEXT *future);
 XrResult XRAPI_CALL xrDeleteSpatialAnchorsCompleteML(XrSpatialAnchorsStorageML storage, XrFutureEXT future, XrSpatialAnchorsDeleteCompletionML *completion);
 XrResult XRAPI_CALL xrDeserializeSceneMSFT(XrSceneObserverMSFT sceneObserver, const XrSceneDeserializeInfoMSFT *deserializeInfo);
@@ -8994,6 +9050,7 @@ XrResult XRAPI_CALL xrDestroyTrackableTrackerANDROID(XrTrackableTrackerANDROID t
 XrResult XRAPI_CALL xrDestroyTriangleMeshFB(XrTriangleMeshFB mesh);
 XrResult XRAPI_CALL xrDestroyVirtualKeyboardMETA(XrVirtualKeyboardMETA keyboard);
 XrResult XRAPI_CALL xrDestroyWorldMeshDetectorML(XrWorldMeshDetectorML detector);
+XrResult XRAPI_CALL xrDestroyXDevListMNDX(XrXDevListMNDX xdevList);
 XrResult XRAPI_CALL xrDiscoverSpacesMETA(XrSession session, const XrSpaceDiscoveryInfoMETA *info, XrAsyncRequestIdFB *requestId);
 XrResult XRAPI_CALL xrDownloadSharedSpatialAnchorAsyncBD(XrSenseDataProviderBD provider, const XrSharedSpatialAnchorDownloadInfoBD *info, XrFutureEXT *future);
 XrResult XRAPI_CALL xrDownloadSharedSpatialAnchorCompleteBD(XrSenseDataProviderBD provider, XrFutureEXT future, XrFutureCompletionEXT *completion);
@@ -9033,6 +9090,7 @@ XrResult XRAPI_CALL xrEnumerateSwapchainImages(XrSwapchain swapchain, uint32_t i
 XrResult XRAPI_CALL xrEnumerateViewConfigurationViews(XrInstance instance, XrSystemId systemId, XrViewConfigurationType viewConfigurationType, uint32_t viewCapacityInput, uint32_t *viewCountOutput, XrViewConfigurationView *views);
 XrResult XRAPI_CALL xrEnumerateViewConfigurations(XrInstance instance, XrSystemId systemId, uint32_t viewConfigurationTypeCapacityInput, uint32_t *viewConfigurationTypeCountOutput, XrViewConfigurationType *viewConfigurationTypes);
 XrResult XRAPI_CALL xrEnumerateViveTrackerPathsHTCX(XrInstance instance, uint32_t pathCapacityInput, uint32_t *pathCountOutput, XrViveTrackerPathsHTCX *paths);
+XrResult XRAPI_CALL xrEnumerateXDevsMNDX(XrXDevListMNDX xdevList, uint32_t xdevCapacityInput, uint32_t *xdevCountOutput, XrXDevIdMNDX *xdevs);
 XrResult XRAPI_CALL xrEraseSpaceFB(XrSession session, const XrSpaceEraseInfoFB *info, XrAsyncRequestIdFB *requestId);
 XrResult XRAPI_CALL xrEraseSpacesMETA(XrSession session, const XrSpacesEraseInfoMETA *info, XrAsyncRequestIdFB *requestId);
 XrResult XRAPI_CALL xrFreeWorldMeshBufferML(XrWorldMeshDetectorML detector, const XrWorldMeshBufferML *buffer);
@@ -9139,6 +9197,8 @@ XrResult XRAPI_CALL xrGetVulkanGraphicsRequirements2KHR(XrInstance instance, XrS
 XrResult XRAPI_CALL xrGetVulkanGraphicsRequirementsKHR(XrInstance instance, XrSystemId systemId, XrGraphicsRequirementsVulkanKHR *graphicsRequirements);
 XrResult XRAPI_CALL xrGetVulkanInstanceExtensionsKHR(XrInstance instance, XrSystemId systemId, uint32_t bufferCapacityInput, uint32_t *bufferCountOutput, char *buffer);
 XrResult XRAPI_CALL xrGetWorldMeshBufferRecommendSizeML(XrWorldMeshDetectorML detector, const XrWorldMeshBufferRecommendedSizeInfoML *sizeInfo, XrWorldMeshBufferSizeML *size);
+XrResult XRAPI_CALL xrGetXDevListGenerationNumberMNDX(XrXDevListMNDX xdevList, uint64_t *outGeneration);
+XrResult XRAPI_CALL xrGetXDevPropertiesMNDX(XrXDevListMNDX xdevList, const XrGetXDevInfoMNDX *info, XrXDevPropertiesMNDX *properties);
 XrResult XRAPI_CALL xrImportLocalizationMapML(XrSession session, const XrLocalizationMapImportInfoML *importInfo, XrUuidEXT *mapUuid);
 XrResult XRAPI_CALL xrLoadControllerModelMSFT(XrSession session, XrControllerModelKeyMSFT modelKey, uint32_t bufferCapacityInput, uint32_t *bufferCountOutput, uint8_t *buffer);
 XrResult XRAPI_CALL xrLoadRenderModelFB(XrSession session, const XrRenderModelLoadInfoFB *info, XrRenderModelBufferFB *buffer);

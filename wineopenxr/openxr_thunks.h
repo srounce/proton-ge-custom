@@ -32,6 +32,12 @@ XrResult wine_xrEnumerateInstanceExtensionProperties(const char *layerName, uint
 XrResult wine_xrGetVulkanGraphicsDevice2KHR(XrInstance instance, const XrVulkanGraphicsDeviceGetInfoKHR *getInfo, VkPhysicalDevice *vulkanPhysicalDevice);
 XrResult wine_xrGetVulkanGraphicsDeviceKHR(XrInstance instance, XrSystemId systemId, VkInstance vkInstance, VkPhysicalDevice *vkPhysicalDevice);
 XrResult wine_xrGetVulkanInstanceExtensionsKHR(XrInstance instance, XrSystemId systemId, uint32_t bufferCapacityInput, uint32_t *bufferCountOutput, char *buffer);
+XrResult wine_xrCreateXDevListMNDX(XrSession session, const XrCreateXDevListInfoMNDX *info, XrXDevListMNDX *xdevList);
+XrResult wine_xrCreateXDevSpaceMNDX(XrSession session, const XrCreateXDevSpaceInfoMNDX *createInfo, XrSpace *space);
+XrResult wine_xrGetXDevListGenerationNumberMNDX(XrXDevListMNDX xdevList, uint64_t *outGeneration);
+XrResult wine_xrEnumerateXDevsMNDX(XrXDevListMNDX xdevList, uint32_t xdevCapacityInput, uint32_t *xdevCountOutput, XrXDevIdMNDX *xdevs);
+XrResult wine_xrGetXDevPropertiesMNDX(XrXDevListMNDX xdevList, const XrGetXDevInfoMNDX *info, XrXDevPropertiesMNDX *properties);
+XrResult wine_xrDestroyXDevListMNDX(XrXDevListMNDX xdevList);
 
 /* For use by xrInstance and children */
 struct openxr_instance_funcs
@@ -122,6 +128,8 @@ struct openxr_instance_funcs
     XrResult (*p_xrCreateVulkanDeviceKHR)(XrInstance, const XrVulkanDeviceCreateInfoKHR *, VkDevice *, VkResult *);
     XrResult (*p_xrCreateVulkanInstanceKHR)(XrInstance, const XrVulkanInstanceCreateInfoKHR *, VkInstance *, VkResult *);
     XrResult (*p_xrCreateWorldMeshDetectorML)(XrSession, const XrWorldMeshDetectorCreateInfoML *, XrWorldMeshDetectorML *);
+    XrResult (*p_xrCreateXDevListMNDX)(XrSession, const XrCreateXDevListInfoMNDX *, XrXDevListMNDX *);
+    XrResult (*p_xrCreateXDevSpaceMNDX)(XrSession, const XrCreateXDevSpaceInfoMNDX *, XrSpace *);
     XrResult (*p_xrDeleteSpatialAnchorsAsyncML)(XrSpatialAnchorsStorageML, const XrSpatialAnchorsDeleteInfoML *, XrFutureEXT *);
     XrResult (*p_xrDeleteSpatialAnchorsCompleteML)(XrSpatialAnchorsStorageML, XrFutureEXT, XrSpatialAnchorsDeleteCompletionML *);
     XrResult (*p_xrDeserializeSceneMSFT)(XrSceneObserverMSFT, const XrSceneDeserializeInfoMSFT *);
@@ -172,6 +180,7 @@ struct openxr_instance_funcs
     XrResult (*p_xrDestroyTriangleMeshFB)(XrTriangleMeshFB);
     XrResult (*p_xrDestroyVirtualKeyboardMETA)(XrVirtualKeyboardMETA);
     XrResult (*p_xrDestroyWorldMeshDetectorML)(XrWorldMeshDetectorML);
+    XrResult (*p_xrDestroyXDevListMNDX)(XrXDevListMNDX);
     XrResult (*p_xrDiscoverSpacesMETA)(XrSession, const XrSpaceDiscoveryInfoMETA *, XrAsyncRequestIdFB *);
     XrResult (*p_xrDownloadSharedSpatialAnchorAsyncBD)(XrSenseDataProviderBD, const XrSharedSpatialAnchorDownloadInfoBD *, XrFutureEXT *);
     XrResult (*p_xrDownloadSharedSpatialAnchorCompleteBD)(XrSenseDataProviderBD, XrFutureEXT, XrFutureCompletionEXT *);
@@ -210,6 +219,7 @@ struct openxr_instance_funcs
     XrResult (*p_xrEnumerateViewConfigurationViews)(XrInstance, XrSystemId, XrViewConfigurationType, uint32_t, uint32_t *, XrViewConfigurationView *);
     XrResult (*p_xrEnumerateViewConfigurations)(XrInstance, XrSystemId, uint32_t, uint32_t *, XrViewConfigurationType *);
     XrResult (*p_xrEnumerateViveTrackerPathsHTCX)(XrInstance, uint32_t, uint32_t *, XrViveTrackerPathsHTCX *);
+    XrResult (*p_xrEnumerateXDevsMNDX)(XrXDevListMNDX, uint32_t, uint32_t *, XrXDevIdMNDX *);
     XrResult (*p_xrEraseSpaceFB)(XrSession, const XrSpaceEraseInfoFB *, XrAsyncRequestIdFB *);
     XrResult (*p_xrEraseSpacesMETA)(XrSession, const XrSpacesEraseInfoMETA *, XrAsyncRequestIdFB *);
     XrResult (*p_xrFreeWorldMeshBufferML)(XrWorldMeshDetectorML, const XrWorldMeshBufferML *);
@@ -313,6 +323,8 @@ struct openxr_instance_funcs
     XrResult (*p_xrGetVulkanGraphicsRequirementsKHR)(XrInstance, XrSystemId, XrGraphicsRequirementsVulkanKHR *);
     XrResult (*p_xrGetVulkanInstanceExtensionsKHR)(XrInstance, XrSystemId, uint32_t, uint32_t *, char *);
     XrResult (*p_xrGetWorldMeshBufferRecommendSizeML)(XrWorldMeshDetectorML, const XrWorldMeshBufferRecommendedSizeInfoML *, XrWorldMeshBufferSizeML *);
+    XrResult (*p_xrGetXDevListGenerationNumberMNDX)(XrXDevListMNDX, uint64_t *);
+    XrResult (*p_xrGetXDevPropertiesMNDX)(XrXDevListMNDX, const XrGetXDevInfoMNDX *, XrXDevPropertiesMNDX *);
     XrResult (*p_xrImportLocalizationMapML)(XrSession, const XrLocalizationMapImportInfoML *, XrUuidEXT *);
     XrResult (*p_xrLoadControllerModelMSFT)(XrSession, XrControllerModelKeyMSFT, uint32_t, uint32_t *, uint8_t *);
     XrResult (*p_xrLoadRenderModelFB)(XrSession, const XrRenderModelLoadInfoFB *, XrRenderModelBufferFB *);
@@ -523,6 +535,8 @@ struct openxr_instance_funcs
     USE_XR_FUNC(xrCreateVulkanDeviceKHR) \
     USE_XR_FUNC(xrCreateVulkanInstanceKHR) \
     USE_XR_FUNC(xrCreateWorldMeshDetectorML) \
+    USE_XR_FUNC(xrCreateXDevListMNDX) \
+    USE_XR_FUNC(xrCreateXDevSpaceMNDX) \
     USE_XR_FUNC(xrDeleteSpatialAnchorsAsyncML) \
     USE_XR_FUNC(xrDeleteSpatialAnchorsCompleteML) \
     USE_XR_FUNC(xrDeserializeSceneMSFT) \
@@ -573,6 +587,7 @@ struct openxr_instance_funcs
     USE_XR_FUNC(xrDestroyTriangleMeshFB) \
     USE_XR_FUNC(xrDestroyVirtualKeyboardMETA) \
     USE_XR_FUNC(xrDestroyWorldMeshDetectorML) \
+    USE_XR_FUNC(xrDestroyXDevListMNDX) \
     USE_XR_FUNC(xrDiscoverSpacesMETA) \
     USE_XR_FUNC(xrDownloadSharedSpatialAnchorAsyncBD) \
     USE_XR_FUNC(xrDownloadSharedSpatialAnchorCompleteBD) \
@@ -611,6 +626,7 @@ struct openxr_instance_funcs
     USE_XR_FUNC(xrEnumerateViewConfigurationViews) \
     USE_XR_FUNC(xrEnumerateViewConfigurations) \
     USE_XR_FUNC(xrEnumerateViveTrackerPathsHTCX) \
+    USE_XR_FUNC(xrEnumerateXDevsMNDX) \
     USE_XR_FUNC(xrEraseSpaceFB) \
     USE_XR_FUNC(xrEraseSpacesMETA) \
     USE_XR_FUNC(xrFreeWorldMeshBufferML) \
@@ -714,6 +730,8 @@ struct openxr_instance_funcs
     USE_XR_FUNC(xrGetVulkanGraphicsRequirementsKHR) \
     USE_XR_FUNC(xrGetVulkanInstanceExtensionsKHR) \
     USE_XR_FUNC(xrGetWorldMeshBufferRecommendSizeML) \
+    USE_XR_FUNC(xrGetXDevListGenerationNumberMNDX) \
+    USE_XR_FUNC(xrGetXDevPropertiesMNDX) \
     USE_XR_FUNC(xrImportLocalizationMapML) \
     USE_XR_FUNC(xrLoadControllerModelMSFT) \
     USE_XR_FUNC(xrLoadRenderModelFB) \

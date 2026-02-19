@@ -110,6 +110,8 @@ enum unix_call
     unix_xrCreateVirtualKeyboardMETA,
     unix_xrCreateVirtualKeyboardSpaceMETA,
     unix_xrCreateWorldMeshDetectorML,
+    unix_xrCreateXDevListMNDX,
+    unix_xrCreateXDevSpaceMNDX,
     unix_xrDeleteSpatialAnchorsAsyncML,
     unix_xrDeleteSpatialAnchorsCompleteML,
     unix_xrDeserializeSceneMSFT,
@@ -160,6 +162,7 @@ enum unix_call
     unix_xrDestroyTriangleMeshFB,
     unix_xrDestroyVirtualKeyboardMETA,
     unix_xrDestroyWorldMeshDetectorML,
+    unix_xrDestroyXDevListMNDX,
     unix_xrDiscoverSpacesMETA,
     unix_xrDownloadSharedSpatialAnchorAsyncBD,
     unix_xrDownloadSharedSpatialAnchorCompleteBD,
@@ -199,6 +202,7 @@ enum unix_call
     unix_xrEnumerateViewConfigurationViews,
     unix_xrEnumerateViewConfigurations,
     unix_xrEnumerateViveTrackerPathsHTCX,
+    unix_xrEnumerateXDevsMNDX,
     unix_xrEraseSpaceFB,
     unix_xrEraseSpacesMETA,
     unix_xrFreeWorldMeshBufferML,
@@ -302,6 +306,8 @@ enum unix_call
     unix_xrGetVulkanGraphicsRequirementsKHR,
     unix_xrGetVulkanInstanceExtensionsKHR,
     unix_xrGetWorldMeshBufferRecommendSizeML,
+    unix_xrGetXDevListGenerationNumberMNDX,
+    unix_xrGetXDevPropertiesMNDX,
     unix_xrImportLocalizationMapML,
     unix_xrLoadControllerModelMSFT,
     unix_xrLoadRenderModelFB,
@@ -1087,6 +1093,22 @@ struct xrCreateWorldMeshDetectorML_params
     XrResult result;
 };
 
+struct xrCreateXDevListMNDX_params
+{
+    XrSession session;
+    const XrCreateXDevListInfoMNDX *info;
+    XrXDevListMNDX *xdevList;
+    XrResult result;
+};
+
+struct xrCreateXDevSpaceMNDX_params
+{
+    XrSession session;
+    const XrCreateXDevSpaceInfoMNDX *createInfo;
+    XrSpace *space;
+    XrResult result;
+};
+
 struct xrDeleteSpatialAnchorsAsyncML_params
 {
     XrSpatialAnchorsStorageML storage;
@@ -1389,6 +1411,12 @@ struct xrDestroyVirtualKeyboardMETA_params
 struct xrDestroyWorldMeshDetectorML_params
 {
     XrWorldMeshDetectorML detector;
+    XrResult result;
+};
+
+struct xrDestroyXDevListMNDX_params
+{
+    XrXDevListMNDX xdevList;
     XrResult result;
 };
 
@@ -1747,6 +1775,15 @@ struct xrEnumerateViveTrackerPathsHTCX_params
     uint32_t pathCapacityInput;
     uint32_t *pathCountOutput;
     XrViveTrackerPathsHTCX *paths;
+    XrResult result;
+};
+
+struct xrEnumerateXDevsMNDX_params
+{
+    XrXDevListMNDX xdevList;
+    uint32_t xdevCapacityInput;
+    uint32_t *xdevCountOutput;
+    XrXDevIdMNDX *xdevs;
     XrResult result;
 };
 
@@ -2585,6 +2622,21 @@ struct xrGetWorldMeshBufferRecommendSizeML_params
     XrWorldMeshDetectorML detector;
     const XrWorldMeshBufferRecommendedSizeInfoML *sizeInfo;
     XrWorldMeshBufferSizeML *size;
+    XrResult result;
+};
+
+struct xrGetXDevListGenerationNumberMNDX_params
+{
+    XrXDevListMNDX xdevList;
+    uint64_t *outGeneration;
+    XrResult result;
+};
+
+struct xrGetXDevPropertiesMNDX_params
+{
+    XrXDevListMNDX xdevList;
+    const XrGetXDevInfoMNDX *info;
+    XrXDevPropertiesMNDX *properties;
     XrResult result;
 };
 

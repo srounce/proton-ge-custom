@@ -1086,6 +1086,30 @@ static NTSTATUS thunk64_xrCreateWorldMeshDetectorML(void *args)
 #endif /* _WIN64 */
 
 #ifdef _WIN64
+static NTSTATUS thunk64_xrCreateXDevListMNDX(void *args)
+{
+    struct xrCreateXDevListMNDX_params *params = args;
+
+    TRACE("%p, %p, %p\n", params->session, params->info, params->xdevList);
+
+    params->result = wine_xrCreateXDevListMNDX(params->session, params->info, params->xdevList);
+    return STATUS_SUCCESS;
+}
+#endif /* _WIN64 */
+
+#ifdef _WIN64
+static NTSTATUS thunk64_xrCreateXDevSpaceMNDX(void *args)
+{
+    struct xrCreateXDevSpaceMNDX_params *params = args;
+
+    TRACE("%p, %p, %p\n", params->session, params->createInfo, params->space);
+
+    params->result = wine_xrCreateXDevSpaceMNDX(params->session, params->createInfo, params->space);
+    return STATUS_SUCCESS;
+}
+#endif /* _WIN64 */
+
+#ifdef _WIN64
 static NTSTATUS thunk64_xrDeleteSpatialAnchorsAsyncML(void *args)
 {
     struct xrDeleteSpatialAnchorsAsyncML_params *params = args;
@@ -1686,6 +1710,18 @@ static NTSTATUS thunk64_xrDestroyWorldMeshDetectorML(void *args)
 #endif /* _WIN64 */
 
 #ifdef _WIN64
+static NTSTATUS thunk64_xrDestroyXDevListMNDX(void *args)
+{
+    struct xrDestroyXDevListMNDX_params *params = args;
+
+    TRACE("%p\n", params->xdevList);
+
+    params->result = wine_xrDestroyXDevListMNDX(params->xdevList);
+    return STATUS_SUCCESS;
+}
+#endif /* _WIN64 */
+
+#ifdef _WIN64
 static NTSTATUS thunk64_xrDiscoverSpacesMETA(void *args)
 {
     struct xrDiscoverSpacesMETA_params *params = args;
@@ -2149,6 +2185,18 @@ static NTSTATUS thunk64_xrEnumerateViveTrackerPathsHTCX(void *args)
     TRACE("%p, %u, %p, %p\n", params->instance, params->pathCapacityInput, params->pathCountOutput, params->paths);
 
     params->result = g_xr_host_instance_dispatch_table.p_xrEnumerateViveTrackerPathsHTCX(wine_instance_from_handle(params->instance)->host_instance, params->pathCapacityInput, params->pathCountOutput, params->paths);
+    return STATUS_SUCCESS;
+}
+#endif /* _WIN64 */
+
+#ifdef _WIN64
+static NTSTATUS thunk64_xrEnumerateXDevsMNDX(void *args)
+{
+    struct xrEnumerateXDevsMNDX_params *params = args;
+
+    TRACE("%p, %u, %p, %p\n", params->xdevList, params->xdevCapacityInput, params->xdevCountOutput, params->xdevs);
+
+    params->result = wine_xrEnumerateXDevsMNDX(params->xdevList, params->xdevCapacityInput, params->xdevCountOutput, params->xdevs);
     return STATUS_SUCCESS;
 }
 #endif /* _WIN64 */
@@ -3385,6 +3433,30 @@ static NTSTATUS thunk64_xrGetWorldMeshBufferRecommendSizeML(void *args)
     TRACE("%p, %p, %p\n", params->detector, params->sizeInfo, params->size);
 
     params->result = g_xr_host_instance_dispatch_table.p_xrGetWorldMeshBufferRecommendSizeML(params->detector, params->sizeInfo, params->size);
+    return STATUS_SUCCESS;
+}
+#endif /* _WIN64 */
+
+#ifdef _WIN64
+static NTSTATUS thunk64_xrGetXDevListGenerationNumberMNDX(void *args)
+{
+    struct xrGetXDevListGenerationNumberMNDX_params *params = args;
+
+    TRACE("%p, %p\n", params->xdevList, params->outGeneration);
+
+    params->result = wine_xrGetXDevListGenerationNumberMNDX(params->xdevList, params->outGeneration);
+    return STATUS_SUCCESS;
+}
+#endif /* _WIN64 */
+
+#ifdef _WIN64
+static NTSTATUS thunk64_xrGetXDevPropertiesMNDX(void *args)
+{
+    struct xrGetXDevPropertiesMNDX_params *params = args;
+
+    TRACE("%p, %p, %p\n", params->xdevList, params->info, params->properties);
+
+    params->result = wine_xrGetXDevPropertiesMNDX(params->xdevList, params->info, params->properties);
     return STATUS_SUCCESS;
 }
 #endif /* _WIN64 */
@@ -5128,6 +5200,8 @@ const unixlib_entry_t __wine_unix_call_funcs[] =
     thunk64_xrCreateVirtualKeyboardMETA,
     thunk64_xrCreateVirtualKeyboardSpaceMETA,
     thunk64_xrCreateWorldMeshDetectorML,
+    thunk64_xrCreateXDevListMNDX,
+    thunk64_xrCreateXDevSpaceMNDX,
     thunk64_xrDeleteSpatialAnchorsAsyncML,
     thunk64_xrDeleteSpatialAnchorsCompleteML,
     thunk64_xrDeserializeSceneMSFT,
@@ -5178,6 +5252,7 @@ const unixlib_entry_t __wine_unix_call_funcs[] =
     thunk64_xrDestroyTriangleMeshFB,
     thunk64_xrDestroyVirtualKeyboardMETA,
     thunk64_xrDestroyWorldMeshDetectorML,
+    thunk64_xrDestroyXDevListMNDX,
     thunk64_xrDiscoverSpacesMETA,
     thunk64_xrDownloadSharedSpatialAnchorAsyncBD,
     thunk64_xrDownloadSharedSpatialAnchorCompleteBD,
@@ -5217,6 +5292,7 @@ const unixlib_entry_t __wine_unix_call_funcs[] =
     thunk64_xrEnumerateViewConfigurationViews,
     thunk64_xrEnumerateViewConfigurations,
     thunk64_xrEnumerateViveTrackerPathsHTCX,
+    thunk64_xrEnumerateXDevsMNDX,
     thunk64_xrEraseSpaceFB,
     thunk64_xrEraseSpacesMETA,
     thunk64_xrFreeWorldMeshBufferML,
@@ -5320,6 +5396,8 @@ const unixlib_entry_t __wine_unix_call_funcs[] =
     thunk64_xrGetVulkanGraphicsRequirementsKHR,
     thunk64_xrGetVulkanInstanceExtensionsKHR,
     thunk64_xrGetWorldMeshBufferRecommendSizeML,
+    thunk64_xrGetXDevListGenerationNumberMNDX,
+    thunk64_xrGetXDevPropertiesMNDX,
     thunk64_xrImportLocalizationMapML,
     thunk64_xrLoadControllerModelMSFT,
     thunk64_xrLoadRenderModelFB,

@@ -39,6 +39,7 @@ XrResult WINAPI wine_xrCreateInstance(const XrInstanceCreateInfo *createInfo, Xr
   XrInstanceCreateInfo our_createInfo;
   const char *ext_name;
   const char **new_list;
+  BOOL duplicate;
 
   TRACE("%p, %p\n", createInfo, instance);
 
@@ -52,6 +53,10 @@ XrResult WINAPI wine_xrCreateInstance(const XrInstanceCreateInfo *createInfo, Xr
   /* remove win32 extensions */
   for (i = 0; i < createInfo->enabledExtensionCount; ++i) {
     ext_name = createInfo->enabledExtensionNames[i];
+    if (!strcmp(ext_name, XR_MNDX_XDEV_SPACE_EXTENSION_NAME)) {
+      ext_name = NULL;
+      goto done;
+    }
     for (j = 0; j < ARRAY_SIZE(substitute_extensions); ++j) {
       if (!strcmp(ext_name, substitute_extensions[j].win32_ext)) {
         if (substitute_extensions[j].force_enable) {
@@ -62,7 +67,18 @@ XrResult WINAPI wine_xrCreateInstance(const XrInstanceCreateInfo *createInfo, Xr
         break;
       }
     }
+done:
     if (ext_name) {
+      duplicate = FALSE;
+      for (j = 0; j < count; ++j) {
+        if (!strcmp(new_list[j], ext_name)) {
+          duplicate = TRUE;
+          break;
+        }
+      }
+      if (duplicate) {
+        continue;
+      }
       new_list[count++] = ext_name;
     }
   }
@@ -134,6 +150,61 @@ XrResult WINAPI wine_xrCreateSwapchain(XrSession session,
                                        XrSwapchain *swapchain) {
   return g_xr_host_instance_dispatch_table.p_xrCreateSwapchain(wine_session_from_handle(session)->host_session,
                                                                createInfo, swapchain);
+}
+
+XrResult WINAPI wine_xrCreateXDevListMNDX(XrSession session, const XrCreateXDevListInfoMNDX *info, XrXDevListMNDX *xdevList) {
+  if (!g_xr_host_instance_dispatch_table.p_xrCreateXDevListMNDX) {
+    return XR_ERROR_FUNCTION_UNSUPPORTED;
+  }
+
+  return g_xr_host_instance_dispatch_table.p_xrCreateXDevListMNDX(wine_session_from_handle(session)->host_session,
+                                                                  info, xdevList);
+}
+
+XrResult WINAPI wine_xrCreateXDevSpaceMNDX(XrSession session, const XrCreateXDevSpaceInfoMNDX *createInfo, XrSpace *space) {
+  if (!g_xr_host_instance_dispatch_table.p_xrCreateXDevSpaceMNDX) {
+    return XR_ERROR_FUNCTION_UNSUPPORTED;
+  }
+
+  return g_xr_host_instance_dispatch_table.p_xrCreateXDevSpaceMNDX(wine_session_from_handle(session)->host_session,
+                                                                   createInfo, space);
+}
+
+XrResult WINAPI wine_xrGetXDevListGenerationNumberMNDX(XrXDevListMNDX xdevList, uint64_t *outGeneration) {
+  if (!g_xr_host_instance_dispatch_table.p_xrGetXDevListGenerationNumberMNDX) {
+    return XR_ERROR_FUNCTION_UNSUPPORTED;
+  }
+
+  return g_xr_host_instance_dispatch_table.p_xrGetXDevListGenerationNumberMNDX(xdevList, outGeneration);
+}
+
+XrResult WINAPI wine_xrEnumerateXDevsMNDX(XrXDevListMNDX xdevList,
+                                         uint32_t xdevCapacityInput,
+                                         uint32_t *xdevCountOutput,
+                                         XrXDevIdMNDX *xdevs) {
+  if (!g_xr_host_instance_dispatch_table.p_xrEnumerateXDevsMNDX) {
+    return XR_ERROR_FUNCTION_UNSUPPORTED;
+  }
+
+  return g_xr_host_instance_dispatch_table.p_xrEnumerateXDevsMNDX(xdevList, xdevCapacityInput, xdevCountOutput, xdevs);
+}
+
+XrResult WINAPI wine_xrGetXDevPropertiesMNDX(XrXDevListMNDX xdevList,
+                                             const XrGetXDevInfoMNDX *info,
+                                             XrXDevPropertiesMNDX *properties) {
+  if (!g_xr_host_instance_dispatch_table.p_xrGetXDevPropertiesMNDX) {
+    return XR_ERROR_FUNCTION_UNSUPPORTED;
+  }
+
+  return g_xr_host_instance_dispatch_table.p_xrGetXDevPropertiesMNDX(xdevList, info, properties);
+}
+
+XrResult WINAPI wine_xrDestroyXDevListMNDX(XrXDevListMNDX xdevList) {
+  if (!g_xr_host_instance_dispatch_table.p_xrDestroyXDevListMNDX) {
+    return XR_ERROR_FUNCTION_UNSUPPORTED;
+  }
+
+  return g_xr_host_instance_dispatch_table.p_xrDestroyXDevListMNDX(xdevList);
 }
 
 XrResult WINAPI wine_xrEnumerateInstanceExtensionProperties(const char *layerName,

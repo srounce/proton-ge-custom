@@ -963,6 +963,30 @@ XrResult WINAPI xrCreateWorldMeshDetectorML(XrSession session, const XrWorldMesh
     return params.result;
 }
 
+XrResult WINAPI xrCreateXDevListMNDX(XrSession session, const XrCreateXDevListInfoMNDX *info, XrXDevListMNDX *xdevList)
+{
+    struct xrCreateXDevListMNDX_params params;
+    NTSTATUS _status;
+    params.session = session;
+    params.info = info;
+    params.xdevList = xdevList;
+    _status = UNIX_CALL(xrCreateXDevListMNDX, &params);
+    assert(!_status && "xrCreateXDevListMNDX");
+    return params.result;
+}
+
+XrResult WINAPI xrCreateXDevSpaceMNDX(XrSession session, const XrCreateXDevSpaceInfoMNDX *createInfo, XrSpace *space)
+{
+    struct xrCreateXDevSpaceMNDX_params params;
+    NTSTATUS _status;
+    params.session = session;
+    params.createInfo = createInfo;
+    params.space = space;
+    _status = UNIX_CALL(xrCreateXDevSpaceMNDX, &params);
+    assert(!_status && "xrCreateXDevSpaceMNDX");
+    return params.result;
+}
+
 XrResult WINAPI xrDeleteSpatialAnchorsAsyncML(XrSpatialAnchorsStorageML storage, const XrSpatialAnchorsDeleteInfoML *deleteInfo, XrFutureEXT *future)
 {
     struct xrDeleteSpatialAnchorsAsyncML_params params;
@@ -1435,6 +1459,16 @@ XrResult WINAPI xrDestroyWorldMeshDetectorML(XrWorldMeshDetectorML detector)
     params.detector = detector;
     _status = UNIX_CALL(xrDestroyWorldMeshDetectorML, &params);
     assert(!_status && "xrDestroyWorldMeshDetectorML");
+    return params.result;
+}
+
+XrResult WINAPI xrDestroyXDevListMNDX(XrXDevListMNDX xdevList)
+{
+    struct xrDestroyXDevListMNDX_params params;
+    NTSTATUS _status;
+    params.xdevList = xdevList;
+    _status = UNIX_CALL(xrDestroyXDevListMNDX, &params);
+    assert(!_status && "xrDestroyXDevListMNDX");
     return params.result;
 }
 
@@ -1912,6 +1946,19 @@ XrResult WINAPI xrEnumerateViveTrackerPathsHTCX(XrInstance instance, uint32_t pa
     params.paths = paths;
     _status = UNIX_CALL(xrEnumerateViveTrackerPathsHTCX, &params);
     assert(!_status && "xrEnumerateViveTrackerPathsHTCX");
+    return params.result;
+}
+
+XrResult WINAPI xrEnumerateXDevsMNDX(XrXDevListMNDX xdevList, uint32_t xdevCapacityInput, uint32_t *xdevCountOutput, XrXDevIdMNDX *xdevs)
+{
+    struct xrEnumerateXDevsMNDX_params params;
+    NTSTATUS _status;
+    params.xdevList = xdevList;
+    params.xdevCapacityInput = xdevCapacityInput;
+    params.xdevCountOutput = xdevCountOutput;
+    params.xdevs = xdevs;
+    _status = UNIX_CALL(xrEnumerateXDevsMNDX, &params);
+    assert(!_status && "xrEnumerateXDevsMNDX");
     return params.result;
 }
 
@@ -3136,6 +3183,29 @@ XrResult WINAPI xrGetWorldMeshBufferRecommendSizeML(XrWorldMeshDetectorML detect
     params.size = size;
     _status = UNIX_CALL(xrGetWorldMeshBufferRecommendSizeML, &params);
     assert(!_status && "xrGetWorldMeshBufferRecommendSizeML");
+    return params.result;
+}
+
+XrResult WINAPI xrGetXDevListGenerationNumberMNDX(XrXDevListMNDX xdevList, uint64_t *outGeneration)
+{
+    struct xrGetXDevListGenerationNumberMNDX_params params;
+    NTSTATUS _status;
+    params.xdevList = xdevList;
+    params.outGeneration = outGeneration;
+    _status = UNIX_CALL(xrGetXDevListGenerationNumberMNDX, &params);
+    assert(!_status && "xrGetXDevListGenerationNumberMNDX");
+    return params.result;
+}
+
+XrResult WINAPI xrGetXDevPropertiesMNDX(XrXDevListMNDX xdevList, const XrGetXDevInfoMNDX *info, XrXDevPropertiesMNDX *properties)
+{
+    struct xrGetXDevPropertiesMNDX_params params;
+    NTSTATUS _status;
+    params.xdevList = xdevList;
+    params.info = info;
+    params.properties = properties;
+    _status = UNIX_CALL(xrGetXDevPropertiesMNDX, &params);
+    assert(!_status && "xrGetXDevPropertiesMNDX");
     return params.result;
 }
 
@@ -4614,6 +4684,8 @@ static const struct openxr_func xr_instance_dispatch_table[] =
     {"xrCreateVulkanDeviceKHR", xrCreateVulkanDeviceKHR},
     {"xrCreateVulkanInstanceKHR", xrCreateVulkanInstanceKHR},
     {"xrCreateWorldMeshDetectorML", xrCreateWorldMeshDetectorML},
+    {"xrCreateXDevListMNDX", xrCreateXDevListMNDX},
+    {"xrCreateXDevSpaceMNDX", xrCreateXDevSpaceMNDX},
     {"xrDeleteSpatialAnchorsAsyncML", xrDeleteSpatialAnchorsAsyncML},
     {"xrDeleteSpatialAnchorsCompleteML", xrDeleteSpatialAnchorsCompleteML},
     {"xrDeserializeSceneMSFT", xrDeserializeSceneMSFT},
@@ -4664,6 +4736,7 @@ static const struct openxr_func xr_instance_dispatch_table[] =
     {"xrDestroyTriangleMeshFB", xrDestroyTriangleMeshFB},
     {"xrDestroyVirtualKeyboardMETA", xrDestroyVirtualKeyboardMETA},
     {"xrDestroyWorldMeshDetectorML", xrDestroyWorldMeshDetectorML},
+    {"xrDestroyXDevListMNDX", xrDestroyXDevListMNDX},
     {"xrDiscoverSpacesMETA", xrDiscoverSpacesMETA},
     {"xrDownloadSharedSpatialAnchorAsyncBD", xrDownloadSharedSpatialAnchorAsyncBD},
     {"xrDownloadSharedSpatialAnchorCompleteBD", xrDownloadSharedSpatialAnchorCompleteBD},
@@ -4703,6 +4776,7 @@ static const struct openxr_func xr_instance_dispatch_table[] =
     {"xrEnumerateViewConfigurationViews", xrEnumerateViewConfigurationViews},
     {"xrEnumerateViewConfigurations", xrEnumerateViewConfigurations},
     {"xrEnumerateViveTrackerPathsHTCX", xrEnumerateViveTrackerPathsHTCX},
+    {"xrEnumerateXDevsMNDX", xrEnumerateXDevsMNDX},
     {"xrEraseSpaceFB", xrEraseSpaceFB},
     {"xrEraseSpacesMETA", xrEraseSpacesMETA},
     {"xrFreeWorldMeshBufferML", xrFreeWorldMeshBufferML},
@@ -4809,6 +4883,8 @@ static const struct openxr_func xr_instance_dispatch_table[] =
     {"xrGetVulkanGraphicsRequirementsKHR", xrGetVulkanGraphicsRequirementsKHR},
     {"xrGetVulkanInstanceExtensionsKHR", xrGetVulkanInstanceExtensionsKHR},
     {"xrGetWorldMeshBufferRecommendSizeML", xrGetWorldMeshBufferRecommendSizeML},
+    {"xrGetXDevListGenerationNumberMNDX", xrGetXDevListGenerationNumberMNDX},
+    {"xrGetXDevPropertiesMNDX", xrGetXDevPropertiesMNDX},
     {"xrImportLocalizationMapML", xrImportLocalizationMapML},
     {"xrLoadControllerModelMSFT", xrLoadControllerModelMSFT},
     {"xrLoadRenderModelFB", xrLoadRenderModelFB},

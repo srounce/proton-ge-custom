@@ -98,6 +98,9 @@ static void parse_extensions(const char *in, uint32_t *out_count, char ***out_st
   *out_strs = list;
 }
 
+static int get_extensions(char **ret_instance_extensions, char **ret_device_extensions,
+                          uint32_t *ret_physdev_vid, uint32_t *ret_physdev_pid);
+
 static BOOL get_vulkan_extensions(void) {
   /* Linux SteamVR's xrCreateInstance will hang forever if SteamVR hasn't
    * already been launched by the user.  Since that's the only way to tell if
@@ -110,24 +113,58 @@ static BOOL get_vulkan_extensions(void) {
   HANDLE event;
   HKEY vr_key;
 
+  TRACE("Querying HKCU\\Software\\Wine\\VR for OpenXR Vulkan extensions.\n");
   if ((status = RegOpenKeyExA(HKEY_CURRENT_USER, "Software\\Wine\\VR", 0, KEY_READ, &vr_key))) {
-    ERR("Could not create key, status %#x.\n", status);
+    ERR("RegOpenKeyExA(HKCU\\\\Software\\\\Wine\\\\VR) failed, status %#x.\n", status);
     return FALSE;
   }
 
   size = sizeof(value);
   if ((status = RegQueryValueExA(vr_key, "state", NULL, &type, (BYTE *)&value, &size))) {
-    ERR("Could not query value, status %#x.\n", status);
+    ERR("RegQueryValueExA(state) failed, status %#x.\n", status);
     RegCloseKey(vr_key);
     return FALSE;
   }
   if (type != REG_DWORD) {
-    ERR("Unexpected value type %#x.\n", type);
+    ERR("Unexpected state value type %#x.\n", type);
     RegCloseKey(vr_key);
     return FALSE;
   }
+  TRACE("VR state=%u.\n", value);
 
-  if (value) {
+  if (value != 1) {
+    char *instance_extensions = NULL;
+    char *device_extensions = NULL;
+    uint32_t vid = 0, pid = 0;
+    XrResult res;
+
+    TRACE("VR state not ready (%u); trying runtime query fallback.\n", value);
+    res = get_extensions(&instance_extensions, &device_extensions, &vid, &pid);
+    if (res == XR_SUCCESS) {
+      g_instance_extensions = instance_extensions;
+      g_device_extensions = device_extensions;
+      g_physdev_vid = vid;
+      g_physdev_pid = pid;
+      TRACE("Runtime query fallback succeeded.\n");
+      RegCloseKey(vr_key);
+      return TRUE;
+    }
+
+    WARN("Runtime query fallback failed: %d.\n", res);
+    if (value != 0 && value != 1) {
+      g_instance_extensions = strdup("");
+      g_device_extensions = strdup("");
+      g_physdev_vid = 0;
+      g_physdev_pid = 0;
+      TRACE("Proceeding with empty Vulkan extension list due to invalid VR state %u.\n", value);
+      RegCloseKey(vr_key);
+      return TRUE;
+    }
+    if (value != 0) {
+      RegCloseKey(vr_key);
+      return FALSE;
+    }
+  } else {
     goto done;
   }
 
@@ -140,7 +177,7 @@ static BOOL get_vulkan_extensions(void) {
     }
     size = sizeof(value);
     if ((status = RegQueryValueExA(vr_key, "state", NULL, &type, (BYTE *)&value, &size))) {
-      ERR("Could not query value, status %#x.\n", status);
+      ERR("RegQueryValueExA(state) failed during wait, status %#x.\n", status);
       CloseHandle(event);
       goto done;
     }
@@ -172,6 +209,7 @@ done:
       RegCloseKey(vr_key);
       return FALSE;
     }
+    TRACE("openxr_vulkan_instance_extensions size %u.\n", size);
     if ((status = RegQueryValueExA(vr_key, "openxr_vulkan_device_extensions", NULL, &type, NULL, &size))) {
       ERR("Error getting openxr_vulkan_device_extensions, status %#x.\n", status);
       RegCloseKey(vr_key);
@@ -184,6 +222,7 @@ done:
       RegCloseKey(vr_key);
       return FALSE;
     }
+    TRACE("openxr_vulkan_device_extensions size %u.\n", size);
     if ((status = RegQueryValueExA(vr_key, "openxr_vulkan_device_vid", NULL, &type, (BYTE *)&g_physdev_vid, &size))) {
       ERR("Error getting openxr_vulkan_device_vid, status: %#x.\n", status);
       RegCloseKey(vr_key);
@@ -194,6 +233,7 @@ done:
       RegCloseKey(vr_key);
       return FALSE;
     }
+    TRACE("openxr_vulkan_device_vid %#x pid %#x.\n", g_physdev_vid, g_physdev_pid);
   }
 
   RegCloseKey(vr_key);
