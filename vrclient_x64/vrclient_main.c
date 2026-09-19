@@ -300,16 +300,37 @@ static DWORD WINAPI initialize_vr_data( void *arg )
     struct vrclient_init_registry_params params = {.vr_key = arg};
     HKEY vr_key = arg;
     HMODULE openxr;
+    NTSTATUS status;
+    BOOL init_openxr;
 
-    VRCLIENT_CALL( vrclient_init_registry, &params );
+    /* Do not use VRCLIENT_CALL() here: it assert()s on a non-zero status,
+     * which aborts the whole process. The OpenVR probe runs Vulkan on the
+     * unix side and can fault (for example a Vulkan capture layer such as
+     * RenderDoc that mis-hooks the throwaway VkInstance), in which case Wine
+     * turns the fault into an error status. We want to survive that so OpenXR
+     * can still be initialised. */
+    status = WINE_UNIX_CALL( unix_vrclient_init_registry, &params );
+    if (status) WARN( "vrclient_init_registry failed, status %#x\n", (UINT)status );
 
-    if (!params._ret)
+    /* wineopenxr runs its own, independent probe, so OpenXR does not actually
+     * depend on the OpenVR probe above succeeding. When PROTON_OPENXR_INDEPENDENT
+     * is set, bring OpenXR up even if the OpenVR probe failed; this lets an
+     * OpenXR-only title (e.g. LMU +XR) run while a Vulkan capture layer is
+     * loaded that would otherwise crash the OpenVR probe. Default behaviour is
+     * unchanged. */
+    init_openxr = params._ret ||
+        GetEnvironmentVariableA( "PROTON_OPENXR_INDEPENDENT", NULL, 0 );
+
+    if (!init_openxr)
     {
         ERR( "Failed to initialize VR info.\n" );
         set_vr_status( vr_key, -1 );
     }
     else
     {
+        if (!params._ret)
+            ERR( "OpenVR info init failed; initializing OpenXR anyway (PROTON_OPENXR_INDEPENDENT).\n" );
+
         if (!(openxr = LoadLibraryW( L"wineopenxr" )))
             WARN( "Could not load wineopenxr, err %lu.\n", GetLastError() );
         else
